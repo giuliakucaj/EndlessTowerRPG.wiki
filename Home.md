@@ -172,7 +172,7 @@ This layer represents a significant enhancement over the initial implementation:
 
 ---
 
-## Declaration of the Use of Articial Intelligence Tools 
+## Declaration of the Use of Artificial Intelligence Tools 
 During the development of this project ChatGPT was used as a supporting tool. 
 * Used to review the resulting architecture to make sure SOLID principles where respected, particularly Single Responsibility, Open/Closed, Dependency Inversion, and the use of composition over inheritance.
 * Also used for technical support during the development and configuration of JavaFX and Gradle, as well as for code review, debugging, and understanding Java concepts and APIs used in the project. 
