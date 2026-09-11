@@ -33,6 +33,23 @@ The current version of the project provides the following features:
 
 ---
 
+## Architectural Refactoring
+
+About two months after completing the initial version of the project, the codebase was revisited to analyze design choices and improve the architecture according to SOLID principles, while preserving all existing game behavior.
+
+Key architectural improvements include:
+
+* **Controller Extraction:** Introduced `GameController` to decouple JavaFX event handling from `Main`, transforming `Main` into a dedicated Dependency Injection entry point.
+* **Separation of Concerns:** Isolated floor and enemy generation by extracting `FloorGenerator` from `TowerManager`.
+* **Single Responsibility in Combat:** Replaced duplicated attack logic in `Entity` with a unified combat pipeline managed by `TurnManager`, `CombatManager`, and `DamageCalculator`.
+* **Enhanced Encapsulation:** Restricted direct access to internal `Stats` by exposing high-level operations directly on `Player` and `Entity` (e.g., `getAttackValue()`, `heal()`, `gainExperience()`).
+* **Persistence & Domain Mapping:** Introduced `SaveDataMapper` to isolate DTO conversions from `GameEngine` and extended save states to include player inventory data.
+* **Extensibility via Abstraction:** Introduced the `UsableItem` interface so that `GameEngine` and `Inventory` interact with consumable items polymorphically rather than coupling directly to `Potion`.
+
+The refactoring was kept proportional to the project scope: minor implementation details were retained where additional abstractions would have introduced unnecessary complexity without tangible benefits.
+
+---
+
 # Project Structure
 
 ## `entity` Package
@@ -172,9 +189,22 @@ This layer represents a significant enhancement over the initial implementation:
 
 ---
 
+## Project Extensibility
+
+The modular architecture and strict adherence to SOLID principles ensure that the system can be expanded with minimal changes to existing code:
+
+* **New Enemy Types:** Add a value to `EnemyType` and register its sprite in `SpriteManager`. Custom spawning or procedural rules can be added directly inside `FloorGenerator` without altering `TowerManager` or `Floor`.
+* **New Consumable Items:** Create a class extending `Item` and implementing `UsableItem`. The generic `Inventory.countItems(...)` method and `GameEngine` handle new item types dynamically without code modifications.
+* **Equipment System:** `Weapon` and `Armor` are structured to extend `Item`. Activating full equipment mechanics only requires linking their stats through `Stats` encapsulation methods, leaving `Inventory` and `LootGenerator` untouched.
+* **Combat Rules:** All damage logic is isolated in `DamageCalculator`. Adding critical hits, status effects, or elemental damage only requires updating this class, keeping `TurnManager` and `CombatManager` decoupled.
+* **Alternative Persistence:** Implement a new `SaveManager` (e.g., SQLite or Cloud) and inject it via `Main`. `SaveDataMapper` keeps DTO conversions fully isolated from `GameEngine`.
+* **UI Independence:** `GameController` completely decouples JavaFX from `GameEngine`, allowing future ports to web, mobile, or alternative GUI frameworks without modifying core game logic.
+
+---
+
 ## Declaration of the Use of Artificial Intelligence Tools 
 During the development of this project ChatGPT was used as a supporting tool. 
-* Used to review the resulting architecture to make sure SOLID principles where respected, particularly Single Responsibility, Open/Closed, Dependency Inversion, and the use of composition over inheritance.
+* Used to review the resulting architecture to make sure SOLID principles were respected, particularly Single Responsibility, Open/Closed, Dependency Inversion, and the use of composition over inheritance.
 * Also used for technical support during the development and configuration of JavaFX and Gradle, as well as for code review, debugging, and understanding Java concepts and APIs used in the project. 
 * Supported the graphical enhancement of the application, including graphical components, animations, visual effects, sprites, and CSS styling.
 * Finally, ChatGPT was used to support the organization and refinement of the GitHub Wiki, including the translation and improvement of documentation and source-code comments into English.
