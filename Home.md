@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Endless Tower RPG** is a turn-based role-playing game developed in Java, in which the player must climb a tower made up of progressively more challenging floors. Each floor contains an enemy that must be defeated in order to continue the ascent, while every fifth floor features a boss with stronger statistics than regular enemies.
+Endless Tower RPG is a turn-based role-playing game developed in Java, in which the player must climb a tower made up of progressively more challenging floors. Each floor contains an enemy that must be defeated in order to continue the ascent, while every fifth floor features a boss with stronger statistics than regular enemies.
 
 During the game, the player can:
 * Fight enemies
@@ -39,7 +39,7 @@ The current version of the project provides the following features:
 
 This package contains the classes representing the core entities within the game system, specifically the player and the enemies.
 
-* `Entity`is an abstract base class that consolidates the common attributes and behaviors shared across all game entities. Both `Player` and `Enemy` possess a name and statistics, and they share fundamental operations related to health and combat. The class is defined as abstract because a generic entity is never instantiated directly in the game; concrete instances are always either a `Player` or an `Enemy`.
+* `Entity`is an abstract base class that consolidates the common attributes and behaviors shared across all game entities. Both `Player` and `Enemy` share common attributes, such as name and statistics, and inherit common entity-related behavior from `Entity`. The class is defined as abstract because a generic entity is never instantiated directly in the game; concrete instances are always either a `Player` or an `Enemy`.
 
 * `Player`represents the user-controlled character. It extends `Entity` to add player-specific functionality while inheriting common state and behaviors from the base class.
 
@@ -47,7 +47,7 @@ This package contains the classes representing the core entities within the game
 
 * `EnemyType`is an enumeration defining the distinct enemy categories available in the game (`GOBLIN`, `SKELETON`, `ORC`, `BOSS`). Using an enum is ideal here because enemy types represent a fixed, predefined set of values. Instead of creating separate subclasses for each category, the enum simply acts as an identifier for enemy classification.
 
-* `Stats`encapsulates an entity's numeric attributes, such as current and maximum health, attack, defense, level, experience, and gold. A key design decision here was preferring **composition over inheritance**: statistics do not represent a specialized type of entity, so having `Player` or `Enemy` inherit from `Stats` would not represent the correct relationship between these classes. Instead, an entity *has-a* set of stats, meaning `Entity` holds a `Stats` instance as a field.
+* `Stats`encapsulates an entity's numeric attributes, such as current and maximum health, attack, defense, level, experience, and gold. A key design decision here was preferring composition over inheritance: statistics do not represent a specialized type of entity, so having `Player` or `Enemy` inherit from `Stats` would not represent the correct relationship between these classes. Instead, an entity *has-a* set of stats, meaning `Entity` holds a `Stats` instance as a field.
   By using composition, data and behaviors tightly coupled to numerical stats—such as taking damage, healing, gaining experience, leveling up, and managing currency—are cleanly encapsulated within `Stats`. This keeps state management centralized rather than scattering these responsibilities across `Player`, `Enemy`, and `Entity`.
 
 ---
@@ -56,7 +56,7 @@ This package contains the classes representing the core entities within the game
 
 This package contains the classes responsible for managing turn-based combat. Combat management has been decomposed into multiple components, each with a single, well-defined responsibility, preventing the core logic from accumulating inside a single monolithic class.
 
-* `DamageCalculator` is strictly dedicated to calculating the damage produced by an attack. It operates independently of the current turn, the tower floor, or the consequences of the hit; it simply receives the required parameters and computes the resulting damage value. While this formula could have been embedded directly within `CombatManager`, doing so would have given `CombatManager` two distinct responsibilities: orchestrating attack flow and calculating damage. Separating these concerns ensures that any future changes or additions to the damage formula can be implemented entirely within `DamageCalculator` without altering the overall combat manager.
+* `DamageCalculator` is strictly dedicated to calculating the damage produced by an attack. It operates independently of the current turn, the tower floor, or the consequences of the hit; it simply receives the required parameters and computes the resulting damage value. While this formula could have been embedded directly within `CombatManager`, doing so would have given `CombatManager` two distinct responsibilities: orchestrating attack flow and calculating damage. Separating these concerns ensures that future changes to the damage formula can be handled primarily within `DamageCalculator`, without affecting the overall combat coordination.
 
 * `CombatManager`coordinates the execution of an individual attack. It addresses the operational question: what happens when one entity attacks another? It receives the attacker and defender instances, delegates to `DamageCalculator` to compute damage, applies that damage to the defender, and returns a `CombatResult` containing the details of the executed action.
 
@@ -72,7 +72,7 @@ The `inventory` package groups together all components related to in-game items 
 
 * `Item`represents a generic game item and holds common information such as name and description. `Item` is implemented as a concrete class rather than an abstract one because there is no mandatory behavior that every subclass is forced to implement. Its primary purpose is to encapsulate shared attributes and allow the inventory system to handle all objects through a unified `Item` type.
 
-* `Weapon` / `Armor` / `Potion` Derived from `Item`. These subclasses introduce properties specific to their respective item types: `Weapon` includes an attack bonus, `Armor` provides a defense bonus, and `Potion` specifies the amount of health restored upon use. `Weapon` and `Armor` are currently structured as foundational classes prepared for future gameplay expansion.
+* `Weapon`, `Armor` and `Potion` derive from `Item`. These subclasses introduce properties specific to their respective item types: `Weapon` includes an attack bonus, `Armor` provides a defense bonus, and `Potion` specifies the amount of health restored upon use. `Weapon` and `Armor` are currently prepared for future gameplay extensions, even though they are not actively used in the current gameplay. 
 
 * `UsableItem`an important design decision involves `Potion`: a potion is not only a specific type of `Item`, but also possesses the ability to be used. To represent this capability, the `UsableItem` interface was introduced, defining the `use(Player player)` contract. `Potion` thus extends `Item` and implements `UsableItem`, decoupling item classification from item usability. This approach enhances extensibility—if a new consumable item is introduced in the future, it can simply extend `Item` and implement `UsableItem` without modifying the `Inventory` class or creating custom handling for each new item type.
 
@@ -91,11 +91,11 @@ The `tower` package contains the components that represent and manage the tower 
 
 * `FloorGenerator`handles the creation of each floor. It encapsulates the game's randomized generation rules to determine and instantiate the appropriate `Enemy` object, including spawning a boss every 5 floors. This separation cleanly distinguishes the concept of a floor from the process used to create it: `Floor` represents the final output, while `FloorGenerator` holds the rules to produce that output.
 
-* `TowerManager`handle tower progression. This class maintains a reference to the current floor and coordinates all operations related to advancing through the tower.
+* `TowerManager`handles tower progression. This class maintains a reference to the current floor and coordinates all operations related to advancing through the tower.
 
 ---
 
-To better organize the application, the project follows the **MVC (Model-View-Controller)** pattern, separating presentation, user interaction, and application/game logic.
+To better organize the application, the project follows the MVC (Model-View-Controller) pattern, separating presentation, user interaction, and application/game logic.
 
 ## `model` Package
 
@@ -169,3 +169,12 @@ The `resources` directory contains the external assets used by the game's graphi
 * **`images/`**: Houses the graphical assets used in the game, including player and enemy sprites, the dungeon background, and the potion icon.
 
 This layer represents a significant enhancement over the initial implementation: the project was visually enriched with custom sprites, background artwork, visual effects, and a dedicated CSS stylesheet, giving the interface a polished RPG look and feel.
+
+---
+
+## Declaration of the Use of Articial Intelligence Tools 
+During the development of this project ChatGPT was used as a supporting tool. 
+* Used to review the resulting architecture to make sure SOLID principles where respected, particularly Single Responsibility, Open/Closed, Dependency Inversion, and the use of composition over inheritance.
+* Also used for technical support during the development and configuration of JavaFX and Gradle, as well as for code review, debugging, and understanding Java concepts and APIs used in the project. 
+* Supported the graphical enhancement of the application, including graphical components, animations, visual effects, sprites, and CSS styling.
+* Finally, ChatGPT was used to support the organization and refinement of the GitHub Wiki, including the translation and improvement of documentation and source-code comments into English.
